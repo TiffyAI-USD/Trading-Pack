@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>TIFFY Trading Pack</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { background: #000; color: #0ff; font-family: monospace; padding: 20px; }
+    .chart { width: 100%; max-width: 800px; margin: 20px auto; }
+    .stats { text-align: center; font-size: 1.5rem; }
+  </style>
+</head>
+<body>
+  <h1>TIFFY Live Trading</h1>
+  <div class="stats">Price: $<span id="price">--</span> | 24h: <span id="change">--</span></div>
+  <canvas id="chart" class="chart"></canvas>
+
+  <script>
+    const ctx = document.getElementById('chart').getContext('2d');
+    const chart = new Chart(ctx, { type: 'line', data: { labels: [], datasets: [{ label: 'TIFFY/USD', data: [], borderColor: '#0ff', tension: 0.1 }] } });
+
+    async function update() {
+      const r = await fetch('/TIFFY-Market-Value/price.json');
+      const d = await r.json();
+      document.getElementById('price').innerText = d.tiffyToUSD;
+      document.getElementById('change').innerText = d.change24h + '%';
+
+      chart.data.labels.push(new Date().toLocaleTimeString());
+      chart.data.datasets[0].data.push(d.tiffyToUSD);
+      if (chart.data.labels.length > 50) { chart.data.labels.shift(); chart.data.datasets[0].data.shift(); }
+      chart.update();
+    }
+    setInterval(update, 10000);
+    update();
+  </script>
+</body>
+</html>
